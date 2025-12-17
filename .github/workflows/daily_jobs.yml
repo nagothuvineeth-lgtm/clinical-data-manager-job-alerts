@@ -1,0 +1,29 @@
+name: Daily Clinical Data Manager Job Search
+
+on:
+  schedule:
+    - cron: '0 15 * * *'   # 8:30 PM IST
+  workflow_dispatch:
+
+jobs:
+  run-job-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4 pandas serpapi yagmail python-dotenv
+
+      - name: Run job search
+        env:
+          SERP_API_KEY: ${{ secrets.SERP_API_KEY }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+        run: |
+          python job_search.py
